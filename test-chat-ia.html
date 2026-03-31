@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Chat IA</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        h1 {
+            color: #667eea;
+            margin-bottom: 30px;
+        }
+        button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            margin: 10px;
+            transition: all 0.3s;
+        }
+        button:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+        #log {
+            background: #2d2d2d;
+            color: #00ff00;
+            padding: 20px;
+            border-radius: 10px;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            max-height: 500px;
+            overflow-y: auto;
+            margin-top: 20px;
+            line-height: 1.6;
+        }
+        .log-entry {
+            margin: 5px 0;
+        }
+        .log-success { color: #00ff00; }
+        .log-error { color: #ff4444; }
+        .log-info { color: #4CAF50; }
+        .log-warning { color: #ffa500; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧪 Test Chat con IA</h1>
+        
+        <div>
+            <button onclick="testAnonId()">1. Test Generar ID Anónimo</button>
+            <button onclick="testCrearTicket()">2. Test Crear Ticket</button>
+            <button onclick="testCompleto()">3. Test Completo</button>
+            <button onclick="clearLog()">Limpiar Log</button>
+        </div>
+
+        <div id="log"></div>
+    </div>
+
+    <script>
+        const SITE_URL = window.location.origin;
+        const SOPORTE_API_URL = SITE_URL + '/api/soporte.php';
+
+        function log(message, type = 'info') {
+            const logDiv = document.getElementById('log');
+            const entry = document.createElement('div');
+            entry.className = `log-entry log-${type}`;
+            entry.textContent = `[${new Date().toLocaleTimeString()}] ${message}`;
+            logDiv.appendChild(entry);
+            logDiv.scrollTop = logDiv.scrollHeight;
+        }
+
+        function clearLog() {
+            document.getElementById('log').innerHTML = '';
+        }
+
+        function generarIdAnonimo() {
+            let anonId = localStorage.getItem('anon_user_id');
+            if (!anonId) {
+                anonId = 'anon_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+                localStorage.setItem('anon_user_id', anonId);
+                log('✅ Nuevo ID anónimo generado', 'success');
+            } else {
+                log('ℹ️  ID anónimo existente recuperado', 'info');
+            }
+            log('ID: ' + anonId, 'info');
+            return anonId;
+        }
+
+        async function testAnonId() {
+            log('🔍 Test: Generar ID Anónimo...', 'info');
+            const id = generarIdAnonimo();
+            log('✅ ID generado: ' + id, 'success');
+            log('✅ Guardado en localStorage', 'success');
+        }
+
+        async function testCrearTicket() {
+            log('🔍 Test: Crear Ticket...', 'info');
+            
+            const anonId = generarIdAnonimo();
+            log('Usuario ID: ' + anonId, 'info');
+
+            const requestBody = {
+                action: 'crear_ticket',
+                asunto: 'Chat con IA - Test',
+                categoria: 'general',
+                mensaje: 'Test de creación de ticket',
+                usuario_id: anonId
+            };
+
+            log('📤 Enviando request a: ' + SOPORTE_API_URL, 'info');
+            log('📤 Body: ' + JSON.stringify(requestBody, null, 2), 'info');
+
+            try {
+                const response = await fetch(SOPORTE_API_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(requestBody)
+                });
+
+                log('📥 Response status: ' + response.status, response.ok ? 'success' : 'error');
+
+                const data = await response.json();
+                log('📥 Response data: ' + JSON.stringify(data, null, 2), data.success ? 'success' : 'error');
+
+                if (data.success) {
+                    log('✅ Ticket creado exitosamente! ID: ' + data.ticket_id, 'success');
+                } else {
+                    log('❌ Error: ' + data.message, 'error');
+                }
+            } catch (error) {
+                log('❌ Error de conexión: ' + error.message, 'error');
+                log('Stack: ' + error.stack, 'error');
+            }
+        }
+
+        async function testCompleto() {
+            log('🚀 Test Completo: Flujo del Chat con IA', 'info');
+            log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━', 'info');
+            
+            // Paso 1
+            log('1️⃣  Generar ID anónimo...', 'info');
+            const anonId = generarIdAnonimo();
+            await sleep(500);
+
+            // Paso 2
+            log('2️⃣  Crear ticket...', 'info');
+            const ticket = await crearTicket(anonId);
+            if (!ticket) {
+                log('❌ Test fallido: No se pudo crear ticket', 'error');
+                return;
+            }
+            await sleep(500);
+
+            // Paso 3
+            log('3️⃣  Test completado!', 'success');
+            log('✅ El flujo está funcionando correctamente', 'success');
+        }
+
+        async function crearTicket(anonId) {
+            try {
+                const response = await fetch(SOPORTE_API_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        action: 'crear_ticket',
+                        asunto: 'Chat con IA - Test Completo',
+                        categoria: 'general',
+                        mensaje: 'Test automático del flujo completo',
+                        usuario_id: anonId
+                    })
+                });
+
+                const data = await response.json();
+                
+                if (data.success) {
+                    log('✅ Ticket creado: ' + data.ticket_id, 'success');
+                    return data;
+                } else {
+                    log('❌ Error al crear ticket: ' + data.message, 'error');
+                    return null;
+                }
+            } catch (error) {
+                log('❌ Excepción: ' + error.message, 'error');
+                return null;
+            }
+        }
+
+        function sleep(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms));
+        }
+
+        // Log inicial
+        log('🤖 Test del Chat con IA iniciado', 'success');
+        log('API URL: ' + SOPORTE_API_URL, 'info');
+        log('Presiona un botón para comenzar las pruebas', 'info');
+    </script>
+</body>
+</html>
+
+

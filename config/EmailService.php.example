@@ -1,0 +1,73 @@
+<?php
+/**
+ * Ejemplo de configuración SMTP para EmailService.php
+ * 
+ * Copia este ejemplo a EmailService.php y descomenta la opción que prefieras
+ */
+
+// ===== OPCIÓN 1: SendGrid (Recomendado para empezar) =====
+/*
+$this->mailer->isSMTP();
+$this->mailer->Host       = 'smtp.sendgrid.net';
+$this->mailer->SMTPAuth   = true;
+$this->mailer->Username   = 'apikey';
+$this->mailer->Password   = 'TU_API_KEY_DE_SENDGRID_AQUI';
+$this->mailer->SMTPSecure = PHPMailer::ENCRYPTION_STARTTLS;
+$this->mailer->Port       = 587;
+$this->mailer->CharSet    = 'UTF-8';
+*/
+
+// ===== OPCIÓN 2: Mailgun =====
+/*
+$this->mailer->isSMTP();
+$this->mailer->Host       = 'smtp.mailgun.org';
+$this->mailer->SMTPAuth   = true;
+$this->mailer->Username   = 'postmaster@doctorfrontera.com';
+$this->mailer->Password   = 'TU_PASSWORD_DE_MAILGUN_AQUI';
+$this->mailer->SMTPSecure = PHPMailer::ENCRYPTION_STARTTLS;
+$this->mailer->Port       = 587;
+$this->mailer->CharSet    = 'UTF-8';
+*/
+
+// ===== OPCIÓN 3: Amazon SES =====
+/*
+$this->mailer->isSMTP();
+$this->mailer->Host       = 'email-smtp.us-east-1.amazonaws.com';  // Cambiar por tu región
+$this->mailer->SMTPAuth   = true;
+$this->mailer->Username   = 'TU_ACCESS_KEY_ID';
+$this->mailer->Password   = 'TU_SECRET_ACCESS_KEY';
+$this->mailer->SMTPSecure = PHPMailer::ENCRYPTION_STARTTLS;
+$this->mailer->Port       = 587;
+$this->mailer->CharSet    = 'UTF-8';
+*/
+
+// ===== OPCIÓN 4: Servidor SMTP Propio =====
+/*
+$this->mailer->isSMTP();
+$this->mailer->Host       = 'mail.doctorfrontera.com';
+$this->mailer->SMTPAuth   = true;
+$this->mailer->Username   = 'noreply@doctorfrontera.com';
+$this->mailer->Password   = 'TU_CONTRASEÑA_AQUI';
+$this->mailer->SMTPSecure = PHPMailer::ENCRYPTION_STARTTLS;
+$this->mailer->Port       = 587;
+$this->mailer->CharSet    = 'UTF-8';
+$this->mailer->SMTPOptions = array(
+    'ssl' => array(
+        'verify_peer' => false,
+        'verify_peer_name' => false,
+        'allow_self_signed' => true
+    )
+);
+*/
+
+// ===== OPCIÓN 5: Postfix Local (si está configurado como relay) =====
+/*
+$this->mailer->isSMTP();
+$this->mailer->Host       = 'localhost';
+$this->mailer->SMTPAuth   = false;
+$this->mailer->SMTPSecure = '';
+$this->mailer->Port       = 25;
+$this->mailer->CharSet    = 'UTF-8';
+*/
+
+

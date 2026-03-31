@@ -1,0 +1,12 @@
+node_modules/
+websocket/node_modules/
+*.log
+logs/
+cache/
+temp_recetas/
+uploads/
+videos/
+backups/
+.DS_Store
+Thumbs.db
+docker/

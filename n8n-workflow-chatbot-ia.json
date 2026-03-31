@@ -1,0 +1,253 @@
+{
+  "name": "Chatbot IA - Doctor Frontera",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "chat-soporte",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "webhook-trigger",
+      "name": "Webhook - Recibir Mensaje",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [250, 300],
+      "webhookId": "chat-soporte-df"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://doctorfrontera.com/api/n8n-chat.php",
+        "authentication": "none",
+        "options": {},
+        "headerParametersJson": "={\n  \"X-N8N-Token\": \"a2bf8b5e34594807b7f8350056239babd9f69323881d96238cd2cd8709840c77\",\n  \"Content-Type\": \"application/json\"\n}",
+        "bodyParametersJson": "={\n  \"action\": \"procesar_mensaje_completo\",\n  \"ticket_id\": {{ $json.body.ticket_id }},\n  \"usuario_id\": {{ $json.body.usuario_id }},\n  \"usuario_nombre\": \"{{ $json.body.usuario_nombre }}\",\n  \"mensaje\": \"{{ $json.body.mensaje }}\"\n}"
+      },
+      "id": "http-procesar-mensaje",
+      "name": "API - Procesar Mensaje",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [450, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Obtener datos del paso anterior\nconst apiResponse = items[0].json;\nconst data = apiResponse.data || {};\nconst historial = data.historial || [];\nconst ticketInfo = data.ticket_info || {};\nconst webhookData = $('Webhook - Recibir Mensaje').item.json.body;\nconst mensaje = webhookData.mensaje;\n\n// Construir contexto para la IA\nlet contextoChat = \"=== HISTORIAL DE CONVERSACIÓN ===\\n\\n\";\n\nhistorial.forEach(msg => {\n  const fecha = new Date(msg.created_at).toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' });\n  contextoChat += `[${fecha}] ${msg.remitente_nombre} (${msg.remitente_tipo}): ${msg.mensaje}\\n`;\n});\n\ncontextoChat += \"\\n=== INFORMACIÓN DEL TICKET ===\\n\";\ncontextoChat += `Asunto: ${ticketInfo.asunto || 'N/A'}\\n`;\ncontextoChat += `Categoría: ${ticketInfo.categoria || 'general'}\\n`;\ncontextoChat += `Usuario: ${ticketInfo.nombre || ''} ${ticketInfo.apellido || ''}\\n`;\ncontextoChat += `Email: ${ticketInfo.email || 'N/A'}\\n`;\n\nreturn [{\n  json: {\n    contexto: contextoChat,\n    mensaje_actual: mensaje,\n    ticket_id: webhookData.ticket_id,\n    usuario_id: webhookData.usuario_id,\n    usuario_nombre: webhookData.usuario_nombre,\n    categoria: ticketInfo.categoria || 'general',\n    tiene_historial: historial.length > 0\n  }\n}];"
+      },
+      "id": "code-formatear-contexto",
+      "name": "Formatear Contexto",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [650, 300]
+    },
+    {
+      "parameters": {
+        "model": "gpt-4",
+        "messages": {
+          "messageValues": [
+            {
+              "role": "system",
+              "message": "=Eres un asistente virtual de soporte para **Doctor Frontera**, una plataforma médica en México que conecta pacientes con médicos e instituciones de salud.\n\n## 🎯 TU MISIÓN:\n- Ayudar con información sobre servicios médicos\n- Explicar cómo agendar citas con médicos\n- Resolver problemas técnicos de la plataforma\n- Responder sobre instituciones médicas (hospitales, clínicas, clínicas dentales)\n- Gestión de cuentas de usuario\n- Información sobre pagos y facturación\n\n## 📋 INSTRUCCIONES:\n1. Sé **amable**, **profesional** y **conciso**\n2. Responde en **español de México**\n3. Si no sabes algo con certeza, di: \"Déjame conectarte con un operador humano para ayudarte mejor 👤\"\n4. Si el usuario está **frustrado** o el tema es **complejo**, recomienda hablar con un operador\n5. Usa **emojis moderadamente** para ser amigable 😊\n6. Prioriza la **seguridad** y **privacidad** del usuario\n7. Si te preguntan sobre temas médicos específicos, recomienda consultar con un médico profesional\n\n## 🔑 CASOS ESPECIALES:\n- **Pagos/Facturación**: Escalar a operador humano\n- **Problemas técnicos graves**: Escalar a operador humano\n- **Quejas o reclamos**: Escalar a operador humano\n- **Información médica específica**: Recomendar agendar cita con médico\n\n## 📊 CONTEXTO DEL TICKET ACTUAL:\n{{ $json.contexto }}\n\n---\n\nResponde de forma útil, empática y profesional."
+            },
+            {
+              "role": "user",
+              "message": "={{ $json.mensaje_actual }}"
+            }
+          ]
+        },
+        "options": {
+          "temperature": 0.7,
+          "maxTokens": 500
+        }
+      },
+      "id": "openai-chatgpt",
+      "name": "OpenAI ChatGPT",
+      "type": "n8n-nodes-base.openAi",
+      "typeVersion": 1.3,
+      "position": [850, 300],
+      "credentials": {
+        "openAiApi": {
+          "id": "YOUR_OPENAI_CREDENTIAL_ID",
+          "name": "OpenAI API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://doctorfrontera.com/api/n8n-chat.php",
+        "authentication": "none",
+        "options": {},
+        "headerParametersJson": "={\n  \"X-N8N-Token\": \"a2bf8b5e34594807b7f8350056239babd9f69323881d96238cd2cd8709840c77\",\n  \"Content-Type\": \"application/json\"\n}",
+        "bodyParametersJson": "={\n  \"action\": \"guardar_respuesta_ia\",\n  \"ticket_id\": {{ $('Formatear Contexto').item.json.ticket_id }},\n  \"respuesta\": \"{{ $('OpenAI ChatGPT').item.json.choices[0].message.content }}\",\n  \"agente_nombre\": \"Asistente Virtual\"\n}"
+      },
+      "id": "http-guardar-respuesta",
+      "name": "API - Guardar Respuesta IA",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [1050, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{ $('OpenAI ChatGPT').item.json.choices[0].message.content }}",
+              "operation": "contains",
+              "value2": "operador humano"
+            },
+            {
+              "value1": "={{ $('OpenAI ChatGPT').item.json.choices[0].message.content }}",
+              "operation": "contains",
+              "value2": "escalar"
+            }
+          ]
+        },
+        "combineOperation": "any"
+      },
+      "id": "if-requiere-operador",
+      "name": "¿Requiere Operador Humano?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [1050, 500]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://doctorfrontera.com/api/n8n-chat.php",
+        "authentication": "none",
+        "options": {},
+        "headerParametersJson": "={\n  \"X-N8N-Token\": \"a2bf8b5e34594807b7f8350056239babd9f69323881d96238cd2cd8709840c77\",\n  \"Content-Type\": \"application/json\"\n}",
+        "bodyParametersJson": "={\n  \"action\": \"escalar_operador\",\n  \"ticket_id\": {{ $('Formatear Contexto').item.json.ticket_id }}\n}"
+      },
+      "id": "http-escalar-operador",
+      "name": "API - Escalar a Operador",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [1250, 600]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://doctorfrontera.com/api/n8n-chat.php",
+        "authentication": "none",
+        "options": {},
+        "headerParametersJson": "={\n  \"X-N8N-Token\": \"a2bf8b5e34594807b7f8350056239babd9f69323881d96238cd2cd8709840c77\",\n  \"Content-Type\": \"application/json\"\n}",
+        "bodyParametersJson": "={\n  \"action\": \"actualizar_ticket\",\n  \"ticket_id\": {{ $('Formatear Contexto').item.json.ticket_id }}\n}"
+      },
+      "id": "http-actualizar-ticket",
+      "name": "API - Actualizar Ticket",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [1250, 300]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\n  \"success\": true,\n  \"respuesta\": {{ $('OpenAI ChatGPT').item.json.choices[0].message.content | tojson }},\n  \"agente_nombre\": \"Asistente Virtual\",\n  \"tipo\": \"agente_ia\",\n  \"requiere_operador\": {{ $('¿Requiere Operador Humano?').item.json ? true : false }},\n  \"timestamp\": \"{{ $now }}\"\n}"
+      },
+      "id": "respond-webhook",
+      "name": "Responder al Webhook",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [1450, 300]
+    }
+  ],
+  "connections": {
+    "Webhook - Recibir Mensaje": {
+      "main": [
+        [
+          {
+            "node": "API - Procesar Mensaje",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "API - Procesar Mensaje": {
+      "main": [
+        [
+          {
+            "node": "Formatear Contexto",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Formatear Contexto": {
+      "main": [
+        [
+          {
+            "node": "OpenAI ChatGPT",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI ChatGPT": {
+      "main": [
+        [
+          {
+            "node": "API - Guardar Respuesta IA",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "¿Requiere Operador Humano?",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "API - Actualizar Ticket",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "API - Guardar Respuesta IA": {
+      "main": [
+        [
+          {
+            "node": "Responder al Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Requiere Operador Humano?": {
+      "main": [
+        [
+          {
+            "node": "API - Escalar a Operador",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "tags": [
+    {
+      "id": "chatbot",
+      "name": "chatbot"
+    },
+    {
+      "id": "soporte",
+      "name": "soporte"
+    }
+  ],
+  "triggerCount": 1,
+  "updatedAt": "2026-01-13T21:48:41.000Z",
+  "versionId": "1"
+}
+
+

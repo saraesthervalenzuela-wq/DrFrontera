@@ -1,0 +1,27 @@
+{
+  "name": "doctor-frontera-websocket",
+  "version": "1.0.0",
+  "description": "Servidor WebSocket para Sistema de Soporte en Tiempo Real",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "nodemon server.js",
+    "pm2-start": "pm2 start server.js --name doctor-soporte-ws",
+    "pm2-stop": "pm2 stop doctor-soporte-ws",
+    "pm2-restart": "pm2 restart doctor-soporte-ws",
+    "pm2-logs": "pm2 logs doctor-soporte-ws"
+  },
+  "keywords": ["websocket", "chat", "support", "realtime"],
+  "author": "Doctor Frontera",
+  "license": "MIT",
+  "dependencies": {
+    "ws": "^8.14.2",
+    "mysql2": "^3.6.5"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.2"
+  },
+  "engines": {
+    "node": ">=14.0.0"
+  }
+}

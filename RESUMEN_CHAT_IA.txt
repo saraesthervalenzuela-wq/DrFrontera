@@ -1,0 +1,49 @@
+═══════════════════════════════════════════════════════════════
+  CHAT CON IA - RESUMEN EJECUTIVO
+═══════════════════════════════════════════════════════════════
+
+📌 ESTADO ACTUAL: PÚBLICO Y FUNCIONAL
+
+El Chat con IA está completamente operativo y disponible para:
+✅ Usuarios anónimos (sin cuenta)
+✅ Usuarios registrados
+❌ NO requiere permisos de admin
+❌ NO requiere iniciar sesión
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+🔧 ARCHIVOS MODIFICADOS:
+
+1. includes/soporte-widget.php
+   └─ Botón visible para todos
+
+2. assets/js/soporte-widget.js
+   └─ Genera IDs anónimos automáticamente
+
+3. api/n8n-webhook.php
+   └─ Acepta usuarios sin autenticación
+
+4. api/soporte.php
+   └─ Crea tickets para anónimos
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+📖 DOCUMENTACIÓN:
+
+- CHAT_IA_PUBLICO.md (Completa)
+- N8N_SETUP_GUIDE.md (Configuración n8n)
+- N8N_MEDICOS_CONFIG.md (Endpoints de médicos)
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+⚙️ PENDIENTE:
+
+1. Configurar URL real de n8n en api/n8n-webhook.php
+2. (Opcional) Rate limiting por IP
+3. (Opcional) Analytics de uso
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Fecha: 2026-01-13
+Versión: 2.0 (Público)
+

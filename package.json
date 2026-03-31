@@ -1,0 +1,24 @@
+{
+  "name": "doctor-frontera",
+  "version": "1.0.0",
+  "description": "Doctor Frontera - Revista médica y red social",
+  "scripts": {
+    "dev": "docker-compose up -d && echo 'Servidor iniciado en http://localhost:8080' && echo 'phpMyAdmin disponible en http://localhost:8082'",
+    "start": "docker-compose up -d",
+    "stop": "docker-compose down",
+    "restart": "docker-compose restart",
+    "logs": "docker-compose logs -f",
+    "build": "docker-compose build",
+    "clean": "docker-compose down -v",
+    "db:import": "gunzip -c 'base de datos/vacunam1_vacunam1.sql.gz' | docker exec -i doctor_frontera_mysql mysql -uroot -prootpassword vacunam1_doctor_frontera",
+    "db:shell": "docker exec -it doctor_frontera_mysql mysql -uroot -prootpassword vacunam1_doctor_frontera"
+  },
+  "keywords": [
+    "php",
+    "docker",
+    "mysql"
+  ],
+  "author": "",
+  "license": "ISC"
+}
+

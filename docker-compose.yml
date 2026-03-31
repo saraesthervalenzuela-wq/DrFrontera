@@ -1,0 +1,82 @@
+services:
+  # Servidor web Nginx
+  nginx:
+    image: nginx:alpine
+    container_name: doctor_frontera_nginx
+    ports:
+      - "8080:80"
+    volumes:
+      - ./:/var/www/html
+      - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf
+    depends_on:
+      - php
+    networks:
+      - doctor_frontera_network
+
+  # Servidor PHP
+  php:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: doctor_frontera_php
+    volumes:
+      - ./:/var/www/html
+    depends_on:
+      - mysql
+    networks:
+      - doctor_frontera_network
+    environment:
+      - PHP_MEMORY_LIMIT=256M
+      - PHP_UPLOAD_MAX_FILESIZE=50M
+      - PHP_POST_MAX_SIZE=50M
+      - DOCKER_ENV=true
+      - DB_HOST=mysql
+      - DB_NAME=vacunam1_doctor_frontera
+      - DB_USER=vacunam1_drfrontera
+      - DB_PASS=@Alan935gg2k25
+      - DB_CHARSET=utf8mb4
+
+  # Base de datos MySQL
+  mysql:
+    image: mysql:8.0
+    container_name: doctor_frontera_mysql
+    ports:
+      - "3307:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: vacunam1_doctor_frontera
+      MYSQL_USER: vacunam1_drfrontera
+      MYSQL_PASSWORD: '@Alan935gg2k25'
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./base de datos:/docker-entrypoint-initdb.d
+    networks:
+      - doctor_frontera_network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-prootpassword"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # phpMyAdmin (opcional, para administrar la base de datos)
+  phpmyadmin:
+    image: phpmyadmin/phpmyadmin
+    container_name: doctor_frontera_phpmyadmin
+    ports:
+      - "8082:80"
+    environment:
+      PMA_HOST: mysql
+      PMA_USER: root
+      PMA_PASSWORD: rootpassword
+    depends_on:
+      - mysql
+    networks:
+      - doctor_frontera_network
+
+networks:
+  doctor_frontera_network:
+    driver: bridge
+
+volumes:
+  mysql_data:
+
